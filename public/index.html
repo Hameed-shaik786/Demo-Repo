@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyForge AI — Smart Study Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-bg: #eef2ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+      color: #fff;
+      padding: 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(49, 46, 129, 0.15);
+    }
+
+    header h1 { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    header span.badge {
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 26px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 1.05rem; font-weight: 600; }
+
+    .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .sample-chip {
+      background: var(--accent-bg);
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sample-chip:hover { background: #e0e7ff; transform: translateY(-1px); }
+
+    textarea {
+      width: 100%;
+      height: 250px;
+      padding: 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .upload-label { color: var(--primary); font-weight: 500; cursor: pointer; text-decoration: underline; }
+
+    .controls { margin-top: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #f8fafc; }
+
+    #output {
+      min-height: 360px;
+      max-height: 75vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .section-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .section-block h3 {
+      font-size: 0.95rem;
+      color: #1e1b4b;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-list { padding-left: 20px; font-size: 0.92rem; }
+    .summary-list li { margin-bottom: 6px; }
+
+    .terms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .term-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .term-card strong { display: block; color: var(--primary); margin-bottom: 3px; }
+
+    /* Interactive Quiz Styles */
+    .quiz-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q { font-weight: 600; font-size: 0.92rem; margin-bottom: 10px; }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 7px; }
+
+    .option-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) { background: var(--accent-bg); border-color: #a5b4fc; }
+    .option-btn.correct { background: #dcfce7; border-color: #22c55e; color: #14532d; font-weight: 600; }
+    .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+
+    .explanation {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .score-pill {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .empty-state {
+      height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 StudyForge AI <span class="badge">Interactive Edition</span></h1>
+    <span style="font-size: 0.85rem; opacity: 0.9;">Powered by Gemini</span>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">1. Paste or Load Study Material</span>
+        <button id="clearBtn" class="btn-secondary" type="button">Clear</button>
+      </div>
+
+      <div class="samples">
+        <button class="sample-chip" data-sample="os">⚡ OS Scheduling</button>
+        <button class="sample-chip" data-sample="bio">🧬 Cell Respiration</button>
+        <button class="sample-chip" data-sample="db">🗄️ Messy DB Notes</button>
+      </div>
+
+      <textarea id="notes" placeholder="Paste lecture notes, textbook paragraphs, or raw bullet points here..."></textarea>
+
+      <div class="meta-row">
+        <span id="charCount">0 characters</span>
+        <label class="upload-label">
+          Upload .txt / .md file
+          <input type="file" id="fileInput" accept=".txt,.md" hidden />
+        </label>
+      </div>
+
+      <div class="controls">
+        <select id="difficulty">
+          <option value="Easy">Quiz: Easy</option>
+          <option value="Medium" selected>Quiz: Medium</option>
+          <option value="Hard">Quiz: Hard</option>
+        </select>
+        <button id="generateBtn" class="btn-primary">
+          <span>✨ Generate Study Kit</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">2. Generated Study Kit</span>
+        <button id="downloadBtn" class="btn-secondary" type="button">⬇️ Export .md</button>
+      </div>
+
+      <div id="output">
+        <div class="empty-state">
+          <p style="font-size: 2rem; margin-bottom: 8px;">🧠</p>
+          <p><strong>Ready when you are</strong></p>
+          <p style="font-size: 0.85rem; max-width: 280px;">Pick a sample topic or paste notes to generate a structured summary, key terms, and an interactive quiz.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SAMPLES = {
+      os: `CPU Scheduling Algorithms
+CPU scheduling determines which process in the ready queue gets allocated to the CPU when multiple processes are waiting. The primary goal is to maximize CPU utilization and throughput while minimizing turnaround time, waiting time, and response time.
+- First-Come, First-Served (FCFS): Processes execute in the exact order they arrive. Simple FIFO queue, but suffers from the convoy effect, where short processes get stuck waiting behind one long CPU-bound process.
+- Shortest Job First (SJF): Selects the waiting process with the smallest execution time next. Gives minimum average waiting time, though predicting burst times is hard and long processes risk starvation.
+- Round Robin (RR): Designed for time-sharing systems. Each process gets a small fixed unit of CPU time called a time quantum (10–100 ms). Unfinished processes are preempted and moved to the back of the queue.`,
+      bio: `Cellular Respiration Overview
+Cellular respiration is the metabolic pathway cells use to break down glucose (C6H12O6) in the presence of oxygen to produce adenosine triphosphate (ATP), the main energy currency of the cell, yielding 30 to 32 ATP per glucose molecule.
+1. Glycolysis: Occurs in the cytoplasm (anaerobic). Splits one glucose into two pyruvate molecules, producing a net gain of 2 ATP and 2 NADH.
+2. Krebs Cycle (Citric Acid Cycle): Takes place in the mitochondrial matrix. Pyruvate converts into Acetyl-CoA and releases CO2, generating 2 ATP, 6 NADH, and 2 FADH2.
+3. Oxidative Phosphorylation (Electron Transport Chain): Inner mitochondrial membrane. Electrons from NADH and FADH2 drive ATP synthase, with oxygen as the final electron acceptor forming water and generating roughly 26 to 28 ATP.`,
+      db: `lecture 4 - database indexing & b-trees (oct 12)
+- full table scans = super slow when tables hit millions of rows (O(N) disk reads)
+- index = separate data structure storing copy of selected columns + pointers to actual rows
+- tradeoffs: reads become way faster (O(log N)), BUT writes (INSERT, UPDATE, DELETE) slow down because DB updates both table and every index + extra disk space
+- B+ Trees: relational DBs (MySQL InnoDB, PostgreSQL) use B+ trees instead of binary search trees. High branching factor keeps tree shallow (3-4 levels deep for millions of records), minimizing disk I/O
+- leaf nodes in B+ trees are linked in a doubly linked list -> makes range queries (WHERE price BETWEEN 100 AND 500) super fast!
+- rule of thumb: index columns used frequently in WHERE, JOIN, and ORDER BY; avoid low-cardinality columns like boolean flags.`
+    };
+
+    const notesEl = document.getElementById("notes");
+    const charCountEl = document.getElementById("charCount");
+    const difficultyEl = document.getElementById("difficulty");
+    const generateBtn = document.getElementById("generateBtn");
+    const outputEl = document.getElementById("output");
+    let currentKit = null;
+
+    function updateCharCount() {
+      charCountEl.textContent = `${notesEl.value.length} characters`;
+    }
+
+    notesEl.addEventListener("input", updateCharCount);
+
+    document.querySelectorAll(".sample-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        notesEl.value = SAMPLES[btn.dataset.sample];
+        updateCharCount();
+      });
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      notesEl.value = "";
+      updateCharCount();
+    });
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        notesEl.value = ev.target.result;
+        updateCharCount();
+      };
+      reader.readAsText(file);
+    });
+
+    function renderStudyKit(kit) {
+      currentKit = kit;
+      let score = 0;
+      let answered = 0;
+
+      outputEl.innerHTML = `
+        <div class="section-block">
+          <h3>📌 Key Summary</h3>
+          <ul class="summary-list">
+            ${kit.summary.map(point => `<li>${point}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="section-block">
+          <h3>🔑 Key Vocabulary</h3>
+          <div class="terms-grid">
+            ${kit.keyTerms.map(item => `
+              <div class="term-card">
+                <strong>${item.term}</strong>
+                <span>${item.definition}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3>🎯 Interactive Practice Quiz <span class="score-pill" id="quizScore">Score: 0 / ${kit.quiz.length}</span></h3>
+          <div id="quizContainer"></div>
+        </div>
+      `;
+
+      const quizContainer = document.getElementById("quizContainer");
+      const scoreEl = document.getElementById("quizScore");
+
+      kit.quiz.forEach((q, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "quiz-card";
+        card.innerHTML = `
+          <div class="quiz-q">${qIdx + 1}. ${q.question}</div>
+          <div class="quiz-options"></div>
+          <div class="explanation">💡 ${q.explanation}</div>
+        `;
+
+        const optionsDiv = card.querySelector(".quiz-options");
+        const expDiv = card.querySelector(".explanation");
+
+        q.options.forEach((opt, optIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            const allBtns = optionsDiv.querySelectorAll("button");
+            allBtns.forEach(b => (b.disabled = true));
+
+            if (optIdx === q.correctIndex) {
+              btn.classList.add("correct");
+              score++;
+            } else {
+              btn.classList.add("wrong");
+              allBtns[q.correctIndex]?.classList.add("correct");
+            }
+            answered++;
+            scoreEl.textContent = `Score: ${score} / ${kit.quiz.length}`;
+            expDiv.style.display = "block";
+          });
+          optionsDiv.appendChild(btn);
+        });
+
+        quizContainer.appendChild(card);
+      });
+    }
+
+    generateBtn.addEventListener("click", async () => {
+      if (!notesEl.value.trim()) {
+        alert("Please paste some notes or click a sample topic first!");
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = `<div class="spinner"></div><span>Building Study Kit...</span>`;
+      outputEl.innerHTML = `<div class="empty-state"><p>Structuring summary, vocabulary cards, and quiz...</p></div>`;
+
+      try {
+        const res = await fetch("/api/study-kit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            notes: notesEl.value,
+            difficulty: difficultyEl.value,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.error) {
+          outputEl.innerHTML = `<p style="color: #dc2626;"><strong>Error:</strong> ${data.error}</p>`;
+        } else {
+          renderStudyKit(data.kit);
+        }
+      } catch (err) {
+        outputEl.innerHTML = `<p style="color: #dc2626;">Network error contacting server.</p>`;
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = `<span>✨ Generate Study Kit</span>`;
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      if (!currentKit) return;
+      const md = [
+        "# Study Kit\n",
+        "## Key Summary",
+        ...currentKit.summary.map(s => `- ${s}`),
+        "\n## Key Terms",
+        ...currentKit.keyTerms.map(t => `- **${t.term}**: ${t.definition}`),
+        "\n## Practice Quiz",
+        ...currentKit.quiz.map((q, i) => `\n**${i + 1}. ${q.question}**\n` + q.options.map((o, idx) => `- ${o}${idx === q.correctIndex ? " *(Correct)*" : ""}`).join("\n"))
+      ].join("\n");
+
+      const blob = new Blob([md], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "study-kit.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
